@@ -11,7 +11,9 @@
    GoatCounter site settings.
    ========================================================================= */
 (function () {
-  const GOATCOUNTER_CODE = "wajdiz";
+  const GOATCOUNTER_CODE = "marsad-studio";
+  // One counter for all of the owner's websites (13 Dec 2026): this site's pages are counted under /sadaqahjourney/.
+  const PREFIX = "/sadaqahjourney";
 
   const base = /^[a-z0-9-]{1,50}$/.test(GOATCOUNTER_CODE) ? "https://" + GOATCOUNTER_CODE + ".goatcounter.com" : "";
   const local = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
@@ -21,6 +23,7 @@
 
   function send(path, isEvent) {
     if (!on) return;
+    path = PREFIX + (path.charAt(0) === "/" ? path : "/" + path);
     const q = ["p=" + encodeURIComponent(path), "t=" + encodeURIComponent(path)];
     if (isEvent) q.push("e=true");
     else {
@@ -50,10 +53,10 @@
     },
     // Anonymous choice counts, such as "language-ar" or "age-7-10".
     event(name) { if (/^[a-z0-9-]{1,40}$/.test(name)) send(name, true); },
-    // Public total for the About page (needs the GoatCounter setting above).
+    // Public count for the About page: visits to the home screen (the counter is shared with other sites, so not TOTAL).
     total(el, label) {
       if (!base || !el || !window.fetch) return;
-      fetch(base + "/counter/TOTAL.json", { referrerPolicy: "no-referrer" })
+      fetch(base + "/counter/" + encodeURIComponent(PREFIX + "/") + ".json", { referrerPolicy: "no-referrer" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           // GoatCounter returns the count as a formatted string ("1,234"); hide it until there is at least one visit.
